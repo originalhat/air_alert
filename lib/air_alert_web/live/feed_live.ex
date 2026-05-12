@@ -7,17 +7,23 @@ defmodule AirAlertWeb.FeedLive do
   def mount(%{"name" => name, "url" => url}, _session, socket) do
     AirAlertWeb.Feed.start()
 
-    %{"aqi" => aqi, "forecast" => %{"daily" => %{"pm25" => pm25_forecast}}} =
-      AirAlertWeb.Feed.get!(url).body[:data]
+    case AirAlertWeb.Feed.get(url) do
+      {:ok, %{body: %{status: "ok", data: %{"aqi" => aqi, "forecast" => %{"daily" => %{"pm25" => pm25_forecast}}}}}} ->
+        {:ok,
+         assign(socket,
+           name: name,
+           aqi: aqi,
+           forecasts: pm25_forecast |> Enum.take(-3),
+           changeset: Subscription.changeset(%Subscription{}, %{}),
+           submit: false
+         )}
 
-    {:ok,
-     assign(socket,
-       name: name,
-       aqi: aqi,
-       forecasts: pm25_forecast |> Enum.take(-3),
-       changeset: Subscription.changeset(%Subscription{}, %{}),
-       submit: false
-     )}
+      _ ->
+        {:ok,
+         socket
+         |> put_flash(:error, "Could not load AQI data for \"#{name}\". Please try again.")
+         |> redirect(to: "/")}
+    end
   end
 
   @impl true

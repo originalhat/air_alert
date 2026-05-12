@@ -59,17 +59,15 @@ defmodule AirAlertWeb.SearchLive do
 
   @impl true
   def handle_info({:run_search_locations, query}, socket) do
-    case AirAlertWeb.Search.get!(query).body[:data] do
-      [] ->
-        socket =
-          socket
-          |> put_flash(:info, "No locations matching \"#{query}\"")
-          |> assign(stores: [], loading: false)
+    case AirAlertWeb.Search.get(query) do
+      {:ok, %{body: %{status: "ok", data: []}}} ->
+        {:noreply, socket |> put_flash(:info, "No locations matching \"#{query}\"") |> assign(search_results: [], loading: false)}
 
-        {:noreply, socket}
-
-      results ->
+      {:ok, %{body: %{status: "ok", data: results}}} ->
         {:noreply, assign(socket, search_results: results, loading: false)}
+
+      _ ->
+        {:noreply, socket |> put_flash(:error, "Search failed. Please try again.") |> assign(search_results: [], loading: false)}
     end
   end
 end

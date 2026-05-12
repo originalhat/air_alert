@@ -3,7 +3,6 @@
 }
 
 .aqi {
-  background-color: lavender;
   border-radius: 2px;
   border: 1px solid;
   display: inline-block;
@@ -13,6 +12,21 @@
   margin-right: 16px;
 }
 
+.forecast {
+  border-radius: 2px;
+  border: 1px solid;
+  padding: 16px;
+  margin-right: 8px;
+}
+
+.aqi--good       { background-color: #00e400; color: #000; }
+.aqi--moderate   { background-color: #ffff00; color: #000; }
+.aqi--sensitive  { background-color: #ff7e00; color: #000; }
+.aqi--unhealthy  { background-color: #ff0000; color: #fff; }
+.aqi--very_unhealthy { background-color: #8f3f97; color: #fff; }
+.aqi--hazardous  { background-color: #7e0023; color: #fff; }
+.aqi--unknown    { background-color: lavender;  color: #000; }
+
 .aqi__value {
   font-size: 36px;
   font-weight: 800;
@@ -20,14 +34,6 @@
 
 .forecasts {
   display: flex;
-}
-
-.forecast {
-  background-color: lavender;
-  border-radius: 2px;
-  border: 1px solid;
-  padding: 16px;
-  margin-right: 8px;
 }
 
 /*

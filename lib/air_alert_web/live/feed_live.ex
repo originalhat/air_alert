@@ -27,7 +27,7 @@ defmodule AirAlertWeb.FeedLive do
       <h2>AQI Results for <strong><%= @name %></strong></h2>
 
       <div class="results">
-        <span class="aqi">
+        <span class="aqi <%= aqi_color(@aqi) %>">
           <div>TODAY</div>
           <div class="aqi__value">
             <%= @aqi %>
@@ -36,7 +36,7 @@ defmodule AirAlertWeb.FeedLive do
 
         <span class="forecasts">
           <%= for forecast <- @forecasts do %>
-            <span class="forecast">
+            <span class="forecast <%= aqi_color(forecast["avg"]) %>">
               <div><%= forecast["day"]%></div>
               <div class="aqi__value"><%= forecast["avg"]%></div>
             </span>
@@ -68,6 +68,26 @@ defmodule AirAlertWeb.FeedLive do
     </section>
     """
   end
+
+  def aqi_color(value) when is_integer(value) do
+    cond do
+      value <= 50  -> "aqi--good"
+      value <= 100 -> "aqi--moderate"
+      value <= 150 -> "aqi--sensitive"
+      value <= 200 -> "aqi--unhealthy"
+      value <= 300 -> "aqi--very_unhealthy"
+      true         -> "aqi--hazardous"
+    end
+  end
+
+  def aqi_color(value) when is_binary(value) do
+    case Integer.parse(value) do
+      {int, _} -> aqi_color(int)
+      :error   -> "aqi--unknown"
+    end
+  end
+
+  def aqi_color(_), do: "aqi--unknown"
 
   def aqi_keys() do
     [

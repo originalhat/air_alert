@@ -9,6 +9,7 @@ defmodule AirAlert.Subscription do
     field :active, :boolean, default: true
     field :threshold, Ecto.Enum, values: [:good, :moderate, :sensitive, :unhealthy, :very_unhealthy, :hazardous]
     field :phone_number, :string
+    field :slug, :string
 
     timestamps()
   end
@@ -26,6 +27,8 @@ defmodule AirAlert.Subscription do
     %__MODULE__{}
     |> changeset(attrs)
     |> update_change(:phone_number, &Regex.replace(~r/(?!\d)./, &1, ""))
+    |> put_change(:slug, Ecto.UUID.generate())
+    |> unique_constraint(:slug)
     |> Repo.insert()
   end
 end
